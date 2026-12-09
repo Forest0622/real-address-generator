@@ -1,36 +1,36 @@
-name: Feature request
-description: Suggest an improvement for the app or the developer experience
+name: 功能建议
+description: 对应用能力、文档或开发体验提出改进
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What is missing or awkward today?
+      label: 现有问题
+      description: 哪一步不顺手、缺什么能力，或文档哪处与实现不一致
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposal
-      description: How should it behave?
+      label: 建议方案
+      description: 期望的行为、界面或文档写法
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
+      label: 已考虑过的替代方案
     validations:
       required: false
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: 涉及范围
       options:
-        - User interface
-        - IP-region generation
-        - Configuration
-        - Build / packaging
-        - Documentation
+        - 界面与交互
+        - IP 区域生成
+        - 配置项
+        - 构建与打包
+        - 文档与文案
     validations:
       required: true

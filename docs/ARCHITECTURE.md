@@ -1,76 +1,185 @@
-# Architecture
+# 真实地址生成器 开发文档
 
-The app is a single Swift file (`src/main.swift`, ~700 lines) that wraps a `WKWebView` around the upstream web UI and patches two behaviors the public deployment cannot provide: proper iframe handling and client-side IP-region resolution.
+> 版本：2026-12-09（v1.4.0）
+> 代码根：仓库根目录 `real-address-generator/`
+> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.4.0`（build 6）
+> 运行平台：macOS 11 及以上；发布包为 arm64，构建机为 macOS（Apple Silicon）
+> 文档依据：按 v1.4.0 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
 
-## Components
+## 目录
 
-| Component | Responsibility |
+1. 系统构成
+2. 启动与状态机
+3. 窗口与导航策略
+4. IP 区域生成
+5. 配置项
+6. 构建与打包
+7. 已知限制
+8. 本轮变更
+
+---
+
+## 1. 系统构成
+
+### 1.1 交付形态
+
+| 层 | 文件 | 作用 |
+| --- | --- | --- |
+| 原生窗口壳 | `src/main.swift` | `NSWindow` + `WKWebView`，承载上游网页界面 |
+| 网页界面 | 远程 `https://address.333186.xyz/zh-CN/` | 国家切换、地址生成、收藏、监控、地图 |
+| 可选后端 | `deploy/docker-compose.yml` | 自建 API + Postgres + worker，端口 `8787` |
+
+### 1.2 组件构成
+
+| 组件 | 位置 | 职责 |
+| --- | --- | --- |
+| `AppDelegate` | `src/main.swift` | 窗口、菜单、配置加载、启动与错误重试 |
+| `WKWebView` | `src/main.swift` | 加载上游界面，独立 `WKWebsiteDataStore` |
+| `WKNavigationDelegate` | `src/main.swift` | 判定 iframe、外链与站内导航的去向 |
+| `WKUIDelegate` | `src/main.swift` | 处理 `window.open` 与 `target=_blank` |
+| IP 回退脚本 | `src/main.swift` 内原始字符串 | 拦截 IP 生成、改写请求与响应 |
+| `IPDebugLogger` | `src/main.swift` | `RAG_DEBUG=1` 时写 `/tmp/ipregion-debug.log` |
+
+### 1.3 当前实现状态
+
+| 能力 | 状态 | 证据 |
+| --- | --- | --- |
+| 原生独立窗口 | 已实现并实机验证 | 窗口 1180×800；Retina 截图 2360×1664 |
+| iframe 内嵌地图 | 已实现并实机验证 | 应用内 iframe URL `google.com/maps/embed?...34.038574,-118.26279` |
+| 同国 IP 生成 | 已实现并实机验证 | `142.249.39.130` → 洛杉矶市内地址，邮编 `90015` |
+| 跨国 IP 生成 | 已实现并实机验证 | `210.140.0.1` → 东京都豊島区地址，〒170-0013 |
+| 字段级复制 | 已实现并实机验证 | `pbpaste` 回读到街道、邮编、完整地址内容 |
+| 收藏与监控 | 已实现并实机验证 | 收藏页 1 条；监控页显示 27 国、12,689,930 条 |
+| CI 构建 | 已实现并验证 | run `48249463276`，`macos-latest`，35 秒，结论 success |
+| Intel Mac 构建 | **未验证** | 构建机与发布包均为 arm64 |
+| macOS 11 实机 | **未验证** | 仅在当前 macOS 版本上运行过 |
+| Windows 版本 | **不存在** | 无代码、无产物、无截图 |
+
+## 2. 启动与状态机
+
+### 2.1 启动流程
+
+1. `applicationDidFinishLaunching` 调用 `loadConfig()`。
+2. 按优先级解析配置：`RAG_CONFIG` 环境变量 → 应用同级 `config.json` → `Contents/Resources/config.json`。
+3. 构建菜单：重新加载、强制刷新、缩放、在浏览器中打开当前页、编辑菜单。
+4. 构建窗口：加载遮罩与进度指示，失败时显示错误页与重试按钮。
+5. `baseURL` 为 `127.0.0.1` / `localhost` 时，执行 `deploy/docker-compose.yml` 并等待 `/api/v1/ready`。
+6. 注入可选的 CSS（`hideIPRegion`）与 IP 回退脚本（`ipRegionFallback`）。
+7. 加载 `baseURL + startPath`。
+
+### 2.2 配置解析
+
+| 优先级 | 来源 | 用途 |
+| --- | --- | --- |
+| 1 | `RAG_CONFIG` 环境变量 | 指定任意绝对路径的配置文件 |
+| 2 | 应用同级 `config.json` | 分发后按机器覆盖，无需重签名 |
+| 3 | 包内 `Resources/config.json` | 构建时写入的默认配置 |
+
+### 2.3 错误与重试
+
+| 场景 | 行为 |
 | --- | --- |
-| `AppDelegate` | Window, menu, config loading, startup, error overlay |
-| `WKWebView` | Loads the upstream UI, keeps cookies/cache in the app's data store |
-| `WKNavigationDelegate` | Decides what stays in-app vs. what opens in the system browser |
-| `WKUIDelegate` | Handles `window.open` / `target=_blank` |
-| `IPDebugLogger` | Opt-in (`RAG_DEBUG=1`) script message logger to `/tmp/ipregion-debug.log` |
-| Injected JS (IP fallback) | Resolves IP, rewrites requests, resumes cross-country navigation |
+| 首次加载失败 | 自动重试 2 次，仍失败则显示错误页 |
+| 页面白屏 | 菜单「强制刷新」（`⌘⌥R`）绕过缓存重新拉取 |
+| WebContent 进程崩溃 | 重建 `WKWebView` 并重新加载 |
 
-## Startup sequence
+## 3. 窗口与导航策略
 
-1. `applicationDidFinishLaunching` → `loadConfig()`.
-2. Config resolution order: `RAG_CONFIG` env → `config.json` next to the bundle → bundled `config.json`.
-3. Build menu (reload, hard reload, zoom, open-in-browser, edit actions).
-4. Build window (1180×800, resizable, minimum 900×600) with:
-   - loading overlay + spinner
-   - retry button after failures
-5. If `baseURL` is local (`127.0.0.1` / `localhost`), run `deploy/docker-compose.yml` via Docker Desktop and wait for `/api/v1/ready`.
-6. Configure `WKWebView`:
-   - `hideIPRegion` → inject CSS `.ip-region-panel{display:none}`
-   - `ipRegionFallback` → inject the resolver script at `documentStart` (main frame only)
-7. Load `baseURL + startPath`.
+| 导航类型 | 判定 | 去向 |
+| --- | --- | --- |
+| iframe 刷新 | `targetFrame` 存在且非主框架 | 窗口内放行 |
+| 用户点击外部链接 | `navigationType == .linkActivated` 且 host 非本站 | `NSWorkspace.open` 打开系统浏览器 |
+| 站内导航 | 主框架且 host 为本站 | 窗口内加载 |
+| `window.open` 同源 | `createWebViewWith` 判定同源 | 当前窗口加载 |
+| `window.open` 异源 | 非同源 | 系统浏览器 |
 
-## Navigation policy
+关键点：iframe 不是导航。把所有非本站 URL 一律交给系统浏览器，会让每次地图刷新都弹出 Chrome，并在浏览器中显示 `The Google Maps Embed API must be used in an iframe.`。
 
-The important rule: **an embedded iframe is not a navigation**.
+## 4. IP 区域生成
 
+### 4.1 注入时机
+
+`ipRegionFallback` 为 `true` 时，脚本以 `WKUserScript` 注入，注入点为 `atDocumentStart`，仅主框架执行。`RAG_DEBUG=1` 时额外注册 `ipDebug` 消息处理器，写 `/tmp/ipregion-debug.log`。
+
+### 4.2 流程
+
+| 步骤 | 实现 |
+| --- | --- |
+| 点击拦截 | `document` 捕获阶段匹配「按IP区域生成」，`preventDefault` + `stopPropagation`，读取输入框 IP |
+| 归属解析 | `fetch("https://ipwho.is/<ip>")`，取 `country_code`、`region`、`city` |
+| 同国 | 写入 `__IP_REGION_GEO`，用 `__ipRegionBypass` 标志重新派发点击 |
+| 跨国 | `sessionStorage` 写入 `__ipRegionPending`，`location.assign("?country=xx")` |
+| 续跑 | 页面载入后先回填 IP，再轮询按钮是否可用，最后派发点击 |
+| 请求改写 | 包装 `window.fetch`，命中 `mode=ip-region` 时删 `mode` / `ip`，写入 `country`、`region`、`city` |
+| 响应补字段 | 将 `data.mode` 改回 `ip-region`，补 `ipMatchLevel` 与 `ipRegion`，用原始状态码与响应头构造 `Response` |
+
+### 4.3 降级顺序
+
+| 尝试 | 查询条件 | 说明 |
+| --- | --- | --- |
+| 1 | `region + city` | 城市级数据完整时命中 |
+| 2 | `region` | 城市无数据时退回州/都道府县级 |
+| 3 | `country` | 州与城市均无数据时全境随机 |
+
+### 4.4 实测证据
+
+| 测试 | 输入 | 结果 |
+| --- | --- | --- |
+| 同国 | `142.249.39.130`（US / California / Los Angeles） | 洛杉矶市内地址，邮编 `90015`，页面出现「地址匹配 城市地址池」 |
+| 跨国 | `210.140.0.1`（JP / Tokyo） | 页面自动切到日本，`region=Tokyo&city=Tokyo` 无结果后降级 `region=Tokyo`，返回东京都豊島区地址 |
+
+### 4.5 失败处理
+
+| 失败点 | 行为 |
+| --- | --- |
+| IP 格式错误 | `ipwho.is` 返回 `success:false`，脚本回落到站点原始处理，界面显示「IP区域查询失败」 |
+| 地理接口不可达 | 同上，不阻塞其他功能 |
+| 续跑超时（约 12 秒） | 清理 `sessionStorage` 中的待处理项，保持当前页面可用 |
+
+## 5. 配置项
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `baseURL` | string | `https://address.333186.xyz` | 后端地址；本机地址会触发 Docker 启动 |
+| `startPath` | string | `/zh-CN/` | 起始路径与界面语言 |
+| `hideIPRegion` | bool | `false` | 隐藏上游 IP 面板 |
+| `ipRegionFallback` | bool | `true` | 启用客户端 IP 回退 |
+
+| 环境变量 | 作用 |
+| --- | --- |
+| `RAG_CONFIG` | 指定配置文件绝对路径 |
+| `RAG_DEBUG` | `1` 时写 IP 调试日志 |
+| `RAG_DEPLOY_DIR` | 覆盖 `docker-compose.yml` 所在目录 |
+
+## 6. 构建与打包
+
+| 步骤 | 命令 | 产物 |
+| --- | --- | --- |
+| 编译与组装 | `make build` | `dist/真实地址生成器.app` |
+| 启动 | `make run` | 运行构建产物 |
+| 刷新替身 | `make alias` | `~/Personal/DevHub/开发工具/真实地址生成器.app` |
+| 清理 | `make clean` | 删除 `build/` 与 `dist/` |
+
+Bundle 结构：
+
+```text
+真实地址生成器.app/Contents/
+├── Info.plist
+├── MacOS/RealAddressGenerator
+└── Resources/
+    ├── AppIcon.icns
+    └── config.json
 ```
-decidePolicyFor(navigationAction):
-  if targetFrame exists and targetFrame != webView.mainFrame:
-      allow                      # Google Maps embed etc.
-  if navigationType == .linkActivated and host != baseHost:
-      NSWorkspace.open(url)      # explicit user click -> browser
-      cancel
-  otherwise:
-      allow
-```
 
-Without this branch, every Google Maps iframe refresh was treated as an external link and pushed into Chrome, which then complained: *“The Google Maps Embed API must be used in an iframe.”*
+## 7. 已知限制
 
-`createWebViewWith` mirrors the rule: same-origin `window.open` loads in the current window; cross-origin opens in the browser.
+- **平台限制**：只支持 macOS 11 及以上；发布包 arm64，Intel Mac 需源码构建。
+- **签名限制**：ad-hoc 签名，未公证，首次启动被 Gatekeeper 拦截。
+- **覆盖限制**：中国大陆数据依赖服务端另行同步与高德 Key，公开实例可能为空。
+- **网络限制**：Google 域名在中国大陆网络下可能不可达，地图空白。
+- **版本源**：版本号只存在于 `resources/Info.plist`，没有独立的 `VERSION` 文件。
+- **未实测**：Intel 构建、macOS 11 实机、Windows 版本均未验证或不存在。
 
-## IP-region fallback
+## 8. 本轮变更
 
-Upstream sends `POST/GET /web-api/v1/generate?mode=ip-region&ip=...` and validates that the response echoes `mode` and `ipRegion`. Public instances without GeoIP return `IP_REGION_NO_RESULT`, and the UI shows a generic failure.
-
-The injected script works around this without touching the server:
-
-1. **Click capture.** A document-level capture listener intercepts `按IP区域生成 / Generate by IP`, calls `preventDefault` + `stopPropagation`, and reads the IP field. The site's own handler is only re-dispatched through `bypassClick()` when needed, using a `__ipRegionBypass` flag to avoid recursion.
-2. **Geo lookup.** `fetch("https://ipwho.is/<ip>")` returns `country_code`, `region`, `city`.
-3. **Same country.** Store `__IP_REGION_GEO`, re-dispatch the click, and let the site issue its normal request.
-4. **Different country.** Write the pending geo into `sessionStorage`, navigate to `?country=xx`, then `resumePending()` fills the IP field, waits for the button to become enabled, and re-dispatches the click.
-5. **Request rewrite.** A `window.fetch` wrapper matching `mode=ip-region` removes `mode`/`ip`, adds `country` + `region` + `city`, and degrades:
-   - `region + city` → `region` → `country`
-6. **Response patch.** The JSON is rewritten so `data.mode = "ip-region"`, `ipMatchLevel` and `ipRegion` are present; a new `Response` object is returned with the original status and headers.
-7. **UI hint.** The site then renders its own “address matches city pool” badge and the address card.
-
-Failure modes are handled by `geo-fail` → fall back to the site's original behavior, which surfaces its own error message.
-
-## State & privacy
-
-- No address dataset is stored locally. The web view cache holds responses only as normal browser cache.
-- The app never writes files except the optional debug log (`RAG_DEBUG=1`).
-- Cookies/localStorage belong to the app's `WKWebsiteDataStore`, isolated from Safari.
-
-## Why not Electron / AppleScript
-
-- AppleScript applets cannot control navigation policy, so Maps iframes and `target=_blank` misbehave.
-- Electron adds ~100 MB and a second runtime for a UI that already exists as a web app.
-- `WKWebView` gives native menus, window behavior and a ~150 KB binary.
+- 2026-12-09（v1.4.0）：重写本文档，补齐启动流程、导航判定、IP 回退步骤、实测证据与限制清单；同步重写 README、CHANGELOG、Release 正文与其余 `docs/` 文档。

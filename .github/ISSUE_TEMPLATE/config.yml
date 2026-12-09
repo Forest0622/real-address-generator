@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Upstream address generator
+  - name: 上游地址生成器
     url: https://github.com/daimon3332/address
-    about: Backend/data issues belong upstream; this repository only ships the macOS client.
+    about: 后端与数据源问题请提交到上游仓库；本仓库只维护 macOS 客户端。

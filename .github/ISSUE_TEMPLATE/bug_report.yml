@@ -1,47 +1,49 @@
-name: Bug report
-description: Something in the app is broken or behaves unexpectedly
+name: 问题反馈
+description: 应用出现异常、报错或与文档描述不一致
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for reporting. Please do not paste full generated addresses; country/region is enough.
+      value: 感谢反馈。请勿粘贴完整生成地址，写清国家与城市即可。
   - type: input
     id: version
     attributes:
-      label: App version
-      description: Output of `plutil -p "真实地址生成器.app/Contents/Info.plist" | grep Version`
+      label: 应用版本
+      description: 执行 `plutil -p "真实地址生成器.app/Contents/Info.plist" | grep Version` 的结果
+      placeholder: 1.4.0 / build 6
     validations:
       required: true
   - type: input
     id: macos
     attributes:
-      label: macOS version / chip
-      placeholder: macOS 15.7, Apple Silicon
+      label: macOS 版本与芯片
+      placeholder: macOS 15.7，Apple Silicon
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      placeholder: 1. Open the app… 2. Click… 3. See…
+      label: 复现步骤
+      placeholder: 1. 打开应用… 2. 点击… 3. 看到…
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: 预期结果
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
+      label: 实际结果
+      description: 有错误码或日志请一并附上；IP 相关问题可附 `RAG_DEBUG=1` 生成的 `/tmp/ipregion-debug.log` 关键行
     validations:
       required: true
   - type: textarea
     id: config
     attributes:
-      label: Config (redact secrets)
+      label: 配置（隐去敏感字段）
       render: json
       placeholder: |
         {
