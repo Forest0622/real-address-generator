@@ -1,10 +1,10 @@
 # 真实地址生成器 开发文档
 
-> 版本：2026-12-09（v1.5.1）
+> 版本：2026-12-09（v1.5.2）
 > 代码根：仓库根目录 `real-address-generator/`
-> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.5.1`（build 8）
+> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.5.2`（build 9）
 > 运行平台：macOS 11 及以上；发布包为 arm64，构建机为 macOS（Apple Silicon）
-> 文档依据：按 v1.5.1 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
+> 文档依据：按 v1.5.2 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
 
 ## 目录
 
@@ -92,6 +92,9 @@
 | 站内导航 | 主框架且 host 为本站 | 窗口内加载 |
 | `window.open` 同源 | `createWebViewWith` 判定同源 | 当前窗口加载 |
 | `window.open` 异源 | 非同源 | 系统浏览器 |
+| API 文档路由 | path 为 `/api`、`/zh-CN/api`、`/en/api` | 拒绝加载 |
+
+顶栏由 `chromePolishScript` 在 `documentEnd` 注入整理：移除「API文档」入口，把 `.github-link` 指向 `https://github.com/Forest0622/real-address-generator`，`MutationObserver` 在页面重渲染后重新执行。
 
 关键点：iframe 不是导航。把所有非本站 URL 一律交给系统浏览器，会让每次地图刷新都弹出 Chrome，并在浏览器中显示 `The Google Maps Embed API must be used in an iframe.`。
 
@@ -192,3 +195,4 @@ Bundle 结构：
 - 2026-12-09（v1.4.0）：重写本文档，补齐启动流程、导航判定、IP 回退步骤、实测证据与限制清单；同步重写 README、CHANGELOG、Release 正文与其余 `docs/` 文档。
 - 2026-12-09（v1.5.0）：新增 IP 实时刷新链路（`api.ipify.org` → `ipwho.is/<ip>`）、按钮重贴回与「使用当前IP」拦截；补充实测证据与超时降级说明。
 - 2026-12-09（v1.5.1）：IP 控件改为单行 flex，统一按钮宽度与高度，移除第二行空白；`重新识别` 复用「使用当前IP」按钮样式。
+- 2026-12-09（v1.5.2）：移除顶栏「API文档」入口并拦截 `/api/` 文档路由；GitHub 图标改为个人仓库地址。

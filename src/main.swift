@@ -454,6 +454,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     })();
     """#
 
+    static let chromePolishScript = #"""
+    (function () {
+      var REPO = 'https://github.com/Forest0622/real-address-generator';
+      var pending = false;
+
+      function isApiDocs(a) {
+        var text = (a.textContent || '').replace(/\s+/g, '');
+        if (text.indexOf('API文档') >= 0 || text.indexOf('API文件') >= 0) return true;
+        if (text.toLowerCase().indexOf('api docs') >= 0) return true;
+        var href = a.getAttribute('href') || '';
+        return href.indexOf('/zh-CN/api') >= 0 ||
+          href.indexOf('/en/api') >= 0 ||
+          href.indexOf('/api/') >= 0 ||
+          href === '/api';
+      }
+
+      function polish() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = links.length - 1; i >= 0; i--) {
+          var a = links[i];
+          if (isApiDocs(a)) {
+            var item = a.closest('li');
+            if (item) item.remove(); else a.remove();
+            continue;
+          }
+          var href = a.getAttribute('href') || '';
+          var isGithub = a.classList.contains('github-link') ||
+            href.indexOf('daimon3332') >= 0 ||
+            (a.getAttribute('aria-label') || '').toLowerCase().indexOf('github') >= 0;
+          if (isGithub) {
+            a.setAttribute('href', REPO);
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+            a.setAttribute('aria-label', 'GitHub 仓库');
+            a.setAttribute('title', 'GitHub 仓库');
+          }
+        }
+      }
+
+      function schedule() {
+        if (pending) return;
+        pending = true;
+        setTimeout(function () { pending = false; polish(); }, 100);
+      }
+
+      polish();
+      document.addEventListener('DOMContentLoaded', polish);
+      var observer = new MutationObserver(schedule);
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+    """#
+
     private var window: NSWindow!
     private var webView: WKWebView!
     private var overlay: NSView!
@@ -578,6 +630,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
         let wkConfig = WKWebViewConfiguration()
         wkConfig.websiteDataStore = .default()
+        wkConfig.userContentController.addUserScript(
+            WKUserScript(source: AppDelegate.chromePolishScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        )
         if hideIPRegion {
             let source = """
             (function () {
@@ -846,11 +901,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         showLoadError("页面进程异常退出，点“重试”即可恢复。")
     }
 
+    private func isApiDocsURL(_ url: URL) -> Bool {
+        let path = url.path.lowercased()
+        return path == "/api" || path.hasPrefix("/api/") ||
+            path.hasPrefix("/zh-cn/api") || path.hasPrefix("/en/api")
+    }
+
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else {
             decisionHandler(.allow)
+            return
+        }
+        if isApiDocsURL(url) {
+            decisionHandler(.cancel)
             return
         }
         // 子页面（例如内嵌 Google 地图）一律允许在应用内加载，不能当成外部链接丢给浏览器
@@ -880,6 +945,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard let url = navigationAction.request.url else { return nil }
+        if isApiDocsURL(url) { return nil }
         if let host = url.host, host == baseHost || host == "127.0.0.1" || host == "localhost" {
             webView.load(navigationAction.request)
         } else if url.scheme == "http" || url.scheme == "https" {

@@ -14,7 +14,7 @@ A native macOS client for the self-hosted [daimon3332/address](https://github.co
 
 ## Download
 
-1. Get `RealAddressGenerator-1.5.1-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
+1. Get `RealAddressGenerator-1.5.2-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
 2. Unzip and move `真实地址生成器.app` to `/Applications`.
 3. On first launch, right-click the app and choose **Open**.
 

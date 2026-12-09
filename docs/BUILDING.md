@@ -1,6 +1,6 @@
 # 构建与打包
 
-> 版本：v1.5.1
+> 版本：v1.5.2
 > 适用平台：macOS 11 及以上，构建机为 Apple Silicon
 > 构建依赖：`swiftc`、`codesign`、`iconutil`，均由 Xcode Command Line Tools 提供
 
@@ -46,7 +46,7 @@ make build
 | --- | --- |
 | `build/RealAddressGenerator` | 编译后的可执行文件 |
 | `dist/真实地址生成器.app` | 完整应用包 |
-| `dist/RealAddressGenerator-1.5.1-macos.zip` | 手工打包的可分发压缩包 |
+| `dist/RealAddressGenerator-1.5.2-macos.zip` | 手工打包的可分发压缩包 |
 
 配置来源：仓库根目录存在 `config.json` 时优先使用，否则使用 `config.example.json`。
 
@@ -55,28 +55,28 @@ make build
 版本号只有一处来源：`resources/Info.plist`。
 
 ```bash
-plutil -replace CFBundleShortVersionString -string 1.5.1 resources/Info.plist
-plutil -replace CFBundleVersion -string 8 resources/Info.plist
+plutil -replace CFBundleShortVersionString -string 1.5.2 resources/Info.plist
+plutil -replace CFBundleVersion -string 9 resources/Info.plist
 ```
 
-构建脚本会把该文件原样复制进应用包，因此修改后必须重新 `make build`。当前版本为 `1.5.1`，build `8`。
+构建脚本会把该文件原样复制进应用包，因此修改后必须重新 `make build`。当前版本为 `1.5.2`，build `9`。
 
 ## 4. 打包与校验
 
 ```bash
 cd dist
-ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.5.1-macos.zip"
-unzip -t "RealAddressGenerator-1.5.1-macos.zip"
-shasum -a 256 "RealAddressGenerator-1.5.1-macos.zip"
+ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.5.2-macos.zip"
+unzip -t "RealAddressGenerator-1.5.2-macos.zip"
+shasum -a 256 "RealAddressGenerator-1.5.2-macos.zip"
 ```
 
-v1.5.1 实测值：
+v1.5.2 实测值：
 
 | 项 | 值 |
 | --- | --- |
-| zip 大小 | 2,164,011 字节 |
-| SHA-256 | `dad0e394974b42d8ce19a8dd8102ba152467a8680464b2a36242310f2ccba957` |
-| `.app` 大小 | 2,296,773 字节 |
+| zip 大小 | 2,164,781 字节 |
+| SHA-256 | `c0e94a5fdc2d7cc833ea20d9d22984299e06442f757ae617c19c2912334f6cb3` |
+| `.app` 大小 | 2,297,237 字节 |
 | 架构 | arm64，Mach-O thin |
 | 签名 | ad-hoc，未公证 |
 | zip 完整性 | `unzip -t` 通过 |
@@ -110,7 +110,7 @@ iconutil -c icns AppIcon.iconset -o assets/AppIcon.icns
 
 ```bash
 codesign --force --options runtime --sign "Developer ID Application: ..." "dist/真实地址生成器.app"
-xcrun notarytool submit "dist/RealAddressGenerator-1.5.1-macos.zip" --keychain-profile AC_PASSWORD --wait
+xcrun notarytool submit "dist/RealAddressGenerator-1.5.2-macos.zip" --keychain-profile AC_PASSWORD --wait
 xcrun stapler staple "dist/真实地址生成器.app"
 ```
 

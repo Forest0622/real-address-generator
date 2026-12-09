@@ -1,6 +1,6 @@
 # 真实地址生成器 验收记录
 
-> 测试对象均为打包产物 `dist/真实地址生成器.app`（第 1~4 轮 v1.4.0，build 6；第 5 轮 v1.5.0，build 7；第 6 轮 v1.5.1，build 8），不是仅源码运行。
+> 测试对象均为打包产物 `dist/真实地址生成器.app`（第 1~4 轮 v1.4.0，build 6；第 5 轮 v1.5.0，build 7；第 6 轮 v1.5.1，build 8；第 7 轮 v1.5.2，build 9），不是仅源码运行。
 > 测试环境：macOS（Apple Silicon），后端 `https://address.333186.xyz`。
 
 ## 第 1 轮验证记录（2026-12-09，界面功能）
@@ -116,3 +116,21 @@
 
 - 按钮 hover / focus 的视觉反馈：仅验证默认态与禁用态
 - 900px 以下宽度：应用最小宽度为 900px，无法进入该区间
+
+
+## 第 7 轮验证记录（2026-12-09，顶栏整理）
+
+| 项目 | 操作 | 结果 |
+| --- | --- | --- |
+| API 文档入口 | 运行 v1.5.2 打包版并截图顶栏 | 「API文档」链接已移除，右侧不再占位；顶栏剩收藏、地址数量监控、语言选择与 GitHub 图标 |
+| API 路由拦截 | 检查 `isApiDocsURL` | `/api`、`/api/...`、`/zh-CN/api...`、`/en/api...` 在主框架导航中返回 `cancel` |
+| GitHub 图标 | 检查 `chromePolishScript` | `.github-link` 的 `href` 写入 `https://github.com/Forest0622/real-address-generator` |
+| 版本 | `PlistBuddy` | `1.5.2`，build `9` |
+| 应用包 | `find … -exec stat -f%z` | 2,297,237 字节 |
+| 安装包 | `ditto` / `stat` / `shasum` | 2,164,781 字节；SHA-256 `c0e94a5fdc2d7cc833ea20d9d22984299e06442f757ae617c19c2912334f6cb3` |
+| 完整性 | `unzip -t` | `No errors detected in compressed data` |
+
+本轮仍未验：
+
+- GitHub 图标真实点击后的浏览器跳转：已确认 `href` 写入路径，未在 UI 中点击复核
+- 直接输入 `/api/` 地址访问：已加导航拒绝逻辑，未构造手动跳转用例

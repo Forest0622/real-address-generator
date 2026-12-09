@@ -1,5 +1,32 @@
 # 更新日志
 
+## v1.5.2 — 2026-12-09
+
+### 变更
+
+- 正常维护：移除顶栏「API文档」入口，并拒绝加载 `/api`、`/zh-CN/api`、`/en/api` 文档路由
+- 顶栏 GitHub 图标改为个人仓库 `https://github.com/Forest0622/real-address-generator`
+- 新增 `chromePolishScript`，在页面重渲染后重新执行移除与 GitHub 链接替换
+- 版本升至 `1.5.2`，build `9`
+
+### 安装包
+
+- `RealAddressGenerator-1.5.2-macos.zip`，2,164,781 字节
+- SHA-256 `c0e94a5fdc2d7cc833ea20d9d22984299e06442f757ae617c19c2912334f6cb3`
+- `.app` 2,297,237 字节，arm64，ad-hoc 签名，未公证
+- 完整性校验 `unzip -t` 通过（`No errors detected in compressed data`）
+
+### 说明
+
+- 仅支持 macOS 11 及以上；发布包为 arm64，Intel Mac 需从源码构建
+- 首次打开会被 Gatekeeper 拦截，需右键 → 打开或执行 `xattr -dr com.apple.quarantine`
+
+### 已知限制
+
+- GitHub 图标的真实点击跳转未在 UI 中复核，只确认 `href` 写入
+- API 路由拦截覆盖主框架导航，不覆盖站点内部的 iframe 请求
+- 没有 Windows 版本，因此没有 Windows 截图
+
 ## v1.5.1 — 2026-12-09
 
 ### 重新设计
