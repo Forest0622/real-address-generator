@@ -11,11 +11,11 @@
 
 ### 变更
 
-- 目录重构为 `src/`、`resources/`、`assets/`、`scripts/`、`deploy/`、`docs/`、`.github/`，构建产物统一输出到 `dist/`
-- 应用图标改为地球经纬网格 + 定位图钉，重制 16~1024 全套 `.icns`
-- 构建改为 `scripts/build.sh` 一键完成编译、组装与 ad-hoc 签名，不再依赖手工拷贝
-- 配置优先级改为 `RAG_CONFIG` 环境变量 → 应用同级 `config.json` → 包内默认配置
-- 本地 Docker 模式改为相对 `deploy/docker-compose.yml` 解析，移除硬编码绝对路径
+- 重构目录为 `src/`、`resources/`、`assets/`、`scripts/`、`deploy/`、`docs/`、`.github/`，构建产物统一输出到 `dist/`
+- 更换应用图标为地球经纬网格 + 定位图钉，重制 16~1024 全套 `.icns`
+- 改用 `scripts/build.sh` 一键完成编译、组装与 ad-hoc 签名，不再依赖手工拷贝
+- 调整配置优先级为 `RAG_CONFIG` 环境变量 → 应用同级 `config.json` → 包内默认配置
+- 调整本地 Docker 模式为相对 `deploy/docker-compose.yml` 解析，移除硬编码绝对路径
 
 ### 移除
 
