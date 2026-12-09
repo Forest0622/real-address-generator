@@ -5,7 +5,7 @@
 ### 新增
 
 - 新增中英双语文档：`README.md`、`README.en.md`、`docs/` 下的开发、构建、配置、验收与使用说明
-- 新增 GitHub Actions macOS 构建工作流，`macos-latest` 实测单次 33~35 秒
+- 新增 GitHub Actions macOS 构建工作流，`macos-latest` 截至 2026-12-09 三次运行 29~35 秒
 - 新增 Issue 模板、贡献指南与 MIT 许可证（含上游项目署名）
 - 新增 `scripts/install-devhub.sh`，用书签方式刷新个人工具箱里的 Finder 替身
 
