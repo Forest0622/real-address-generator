@@ -52,7 +52,7 @@ This project supports macOS only, so there is no Windows screenshot and no Windo
 | **IP-region generation** | Resolves the IP through `https://ipwho.is`, rewrites the request into `region` / `city` filters, degrades city → region → country, and resumes automatically after a cross-country page switch. |
 | **Embedded map** | The Google Maps Embed iframe renders inside the window. Only explicit link clicks (preview, address search, open in Maps) reach the system browser. |
 | **Field-level controls** | Street, city, state, postal code, full address, mailing address and single-line formats each have a copy button; favourites and the address counter are preserved from the upstream UI. |
-| **Reproducible build** | One `swiftc` invocation, zero third-party Swift dependencies. GitHub Actions on `macos-latest` completes in 35 seconds. |
+| **Reproducible build** | One `swiftc` invocation, zero third-party Swift dependencies. GitHub Actions on `macos-latest` completes in 33-35 seconds. |
 
 ## How it works
 

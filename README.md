@@ -1,5 +1,7 @@
 # 真实地址生成器
 
+[English README](README.en.md)
+
 **macOS 原生桌面客户端** — 把开源地址生成器 `daimon3332/address` 装进独立窗口，实时从云端拉取 27 个国家与地区的真实地址，支持字段级复制、收藏与按 IP 归属定位到城市；地址数据不落本地。
 
 [![Release](https://img.shields.io/github/v/release/Forest0622/real-address-generator?style=flat-square&color=0969da)](https://github.com/Forest0622/real-address-generator/releases)
@@ -26,7 +28,7 @@
 | **IP 区域定位** | 经 `https://ipwho.is` 解析 IP 归属，把生成请求改写为 `region` / `city` 过滤；城市 → 州 → 国家三级降级，跨国自动切换页面后续跑 |
 | **地图内嵌** | Google Maps Embed iframe 在窗口内渲染；仅「位置预览」「地址搜索」「在 Google 地图中打开」交给系统浏览器 |
 | **字段级操作** | 街道、城市、州、邮编、完整地址、邮寄地址、单行地址各自可复制；支持收藏与地址数量监控 |
-| **可复现构建** | `swiftc` 单文件编译，零第三方 Swift 依赖；GitHub Actions `macos-latest` 构建通过，单次 35 秒 |
+| **可复现构建** | `swiftc` 单文件编译，零第三方 Swift 依赖；GitHub Actions `macos-latest` 构建通过，实测 33~35 秒 |
 
 ## 安装与快速开始
 

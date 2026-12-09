@@ -123,7 +123,7 @@ xcrun stapler staple "dist/真实地址生成器.app"
 3. `ditto` 生成 zip
 4. 上传 artifact `real-address-generator-macos`
 
-最近一次结果：run `48249463276`，结论 success，耗时 35 秒。
+最近一次结果：run `48257208609`，结论 success，耗时 33 秒；首次运行 `48249463276` 为 35 秒。
 
 ## 8. 已知限制
 
