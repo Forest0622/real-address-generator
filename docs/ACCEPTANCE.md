@@ -69,7 +69,7 @@
 | README 结构 | 对照 `github-project-writing` 规范 | 中文主版 + `README.en.md`，包含限制与常见问题 |
 | Release 正文 | `gh release edit` | 补背景、改动、验证表、安装包哈希、单平台说明 |
 | CHANGELOG | 对照模板 | 含安装包字节数、SHA-256、架构与签名状态 |
-| CI（本次文案提交） | GitHub Actions `macos-latest` | run `48257208609` 33 秒、`48257399273` 29 秒，结论 success |
+| CI（本次文案提交） | GitHub Actions `macos-latest` | run `48257208609` 33 秒、`48257399273` 29 秒、`48257613644` 31 秒、`48257802377` 17 秒，结论 success |
 
 本轮未修改应用代码，未重新打包；安装包哈希仍为 `09cb…e608f`。
 
