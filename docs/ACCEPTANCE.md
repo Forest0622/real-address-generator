@@ -1,6 +1,6 @@
 # 真实地址生成器 验收记录
 
-> 测试对象均为打包产物 `dist/真实地址生成器.app`（v1.4.0，build 6），不是仅源码运行。
+> 测试对象均为打包产物 `dist/真实地址生成器.app`（第 1~4 轮 v1.4.0，build 6；第 5 轮 v1.5.0，build 7），不是仅源码运行。
 > 测试环境：macOS（Apple Silicon），后端 `https://address.333186.xyz`。
 
 ## 第 1 轮验证记录（2026-12-09，界面功能）
@@ -77,3 +77,24 @@
 
 - topics 在 GitHub 页面上的实际展示顺序
 - 英文版在 GitHub 移动端的换行效果
+
+
+## 第 5 轮验证记录（2026-12-09，IP 实时刷新）
+
+| 项目 | 操作 | 结果 |
+| --- | --- | --- |
+| 按钮注入 | 运行 v1.5.0 打包版并截图 | 「重新识别」位于 `.ip-region-controls` 首位，与「使用当前IP」同为浅蓝底描边按钮 |
+| 刷新链路 | 调试注入触发按钮的 click 处理器 | `ip-fast 103.151.173.219` 与点击同一秒写入；`geo-store {"country":"JP","region":"Tokyo","city":"Tokyo"}` 约 1 秒后返回 |
+| 刷新后生成 | 刷新完成后点「按IP区域生成」 | `country-switch JP`；`attempt1 ok=false`（`region=Tokyo&city=Tokyo`），`attempt2 ok=true`，返回东京地址 |
+| 版本 | `PlistBuddy` 读取 `CFBundleShortVersionString` | `1.5.0`，build `7` |
+| 安装包 | `ditto` 打包后 `stat` / `shasum` | 2,163,497 字节；SHA-256 `1a3ee29ff6a06ddb50cbe277860e003887e3c0d5539ae2ef0890666246b2b374` |
+| 应用包 | `find … -exec stat -f%z` | 2,296,773 字节 |
+| 签名与架构 | `codesign -dv` / `lipo -archs` | `Signature=adhoc`，未公证；`arm64` |
+| 完整性 | `unzip -t` | `No errors detected in compressed data` |
+| 调试残留 | `grep __RAG_DEBUG_TEST src/main.swift` | 无匹配，自动测试注入已移除 |
+
+本轮仍未验：
+
+- 「重新识别」按钮在真实鼠标点击下的视觉反馈录像：自动化点击已走同一 capture 处理器，未单独录制
+- `api.ipify.org` 在全部网络环境下的可达性：当前网络实测成功，未做多网络对比
+- `ipwho.is/` 自查询的长尾延迟：曾出现 11.3 秒，现仅作为 `ipify` 失败后的兜底

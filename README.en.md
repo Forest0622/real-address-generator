@@ -14,7 +14,7 @@ A native macOS client for the self-hosted [daimon3332/address](https://github.co
 
 ## Download
 
-1. Get `RealAddressGenerator-1.4.0-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
+1. Get `RealAddressGenerator-1.5.0-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
 2. Unzip and move `真实地址生成器.app` to `/Applications`.
 3. On first launch, right-click the app and choose **Open**.
 
@@ -37,9 +37,9 @@ make run
 
 ## Screenshots
 
-![Google Maps inside the app](docs/preview-github.png)
+![IP region panel and address section](docs/preview-github.png)
 
-macOS (v1.4.0, captured on the build machine; addresses and coordinates are public test data).
+macOS (v1.5.0, captured on the build machine; the egress IP is dynamic and shown as measured).
 
 This project supports macOS only, so there is no Windows screenshot and no Windows build.
 
@@ -50,6 +50,7 @@ This project supports macOS only, so there is no Windows screenshot and no Windo
 | **Native window** | `NSWindow` + `WKWebView`, 1180×800 default, 900×600 minimum. The UI never opens in a browser tab. |
 | **Remote data only** | 27 countries and regions. Every request goes to `https://address.333186.xyz`; the repository and the local disk hold no address dataset. |
 | **IP-region generation** | Resolves the IP through `https://ipwho.is`, rewrites the request into `region` / `city` filters, degrades city → region → country, and resumes automatically after a cross-country page switch. |
+| **Live IP refresh** | A client-injected *重新识别* button requests `https://api.ipify.org`, fills the current egress IP into the heading and the input, then resolves its geo in the background via `ipwho.is/<ip>`. A `MutationObserver` restores the button and the latest IP after the upstream page re-renders. |
 | **Embedded map** | The Google Maps Embed iframe renders inside the window. Only explicit link clicks (preview, address search, open in Maps) reach the system browser. |
 | **Field-level controls** | Street, city, state, postal code, full address, mailing address and single-line formats each have a copy button; favourites and the address counter are preserved from the upstream UI. |
 | **Reproducible build** | One `swiftc` invocation, zero third-party Swift dependencies. GitHub Actions on `macos-latest` completes in 17-35 seconds across six runs on 2026-12-09. |

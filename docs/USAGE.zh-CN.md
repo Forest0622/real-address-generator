@@ -4,7 +4,7 @@
 
 ## 一、安装
 
-1. 到仓库的 Releases 页面下载 `RealAddressGenerator-1.4.0-macos.zip`。
+1. 到仓库的 Releases 页面下载 `RealAddressGenerator-1.5.0-macos.zip`。
 2. 双击解压，把里面的「真实地址生成器.app」拖到「应用程序」文件夹。
 3. 在「启动台」或「应用程序」里找到它，双击运行。
 
@@ -31,12 +31,13 @@ xattr -dr com.apple.quarantine "/Applications/真实地址生成器.app"
 
 ## 四、按 IP 生成
 
-1. 点「使用当前IP」，输入框会自动填入本机公网出口 IP。
-2. 点「按IP区域生成」。
-3. 与当前国家一致时直接生成；IP 属于其他国家时，应用会先切到那个国家的页面，再自动填回 IP 并生成，通常需要 2~4 秒。
-4. 生成成功时，地址区域上方会出现「地址匹配 城市地址池」标记。
+1. 点「重新识别」，会用 `api.ipify.org` 读取本机当前出口 IP，约 1 秒回填到标题与输入框；页面停留较久或切换网络后先点一次。
+2. 也可以直接点「使用当前IP」，它会先拉取最新 IP 再走同一套地理查询，不再使用页面启动时的旧 IP。
+3. 点「按IP区域生成」。
+4. 与当前国家一致时直接生成；IP 属于其他国家时，应用会先切到那个国家的页面，再自动填回 IP 并生成，通常需要 2~4 秒。
+5. 生成成功时，地址区域上方会出现「地址匹配 城市地址池」标记。
 
-如果提示「IP区域查询失败」：先确认 IP 没填错，再确认能打开 `https://ipwho.is`。仍不行时按 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 第 4 节排查。
+如果提示「IP区域查询失败」：先点「重新识别」刷新 IP，再确认能打开 `https://api.ipify.org` 与 `https://ipwho.is`。仍不行时按 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 第 4 节排查。
 
 ## 五、收藏与监控
 

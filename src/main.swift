@@ -66,6 +66,163 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
+      function ipPanel() {
+        return document.querySelector('section.ip-region-panel');
+      }
+
+      function updateIpDisplay(ip) {
+        var panel = ipPanel();
+        if (!panel) return false;
+        var span = panel.querySelector('.ip-region-heading span');
+        if (!span) return false;
+        var replaced = false;
+        for (var i = 0; i < span.childNodes.length; i++) {
+          var node = span.childNodes[i];
+          if (node.nodeType === 3 && /(?:\d{1,3}\.){3}\d{1,3}/.test(node.nodeValue || '')) {
+            node.nodeValue = ip;
+            replaced = true;
+          }
+        }
+        if (!replaced) {
+          var bold = span.querySelector('b');
+          span.textContent = '';
+          if (bold) span.appendChild(bold);
+          span.appendChild(document.createTextNode(ip));
+        }
+        return true;
+      }
+
+      function fetchJson(url, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var ctrl = new AbortController();
+          var timer = setTimeout(function () {
+            try { ctrl.abort(); } catch (err) {}
+            reject(new Error('TIMEOUT'));
+          }, timeoutMs);
+          fetch(url, { cache: 'no-store', signal: ctrl.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { clearTimeout(timer); resolve(j); })
+            .catch(function (e) { clearTimeout(timer); reject(e); });
+        });
+      }
+
+      function displayIp(ip) {
+        window.__RAG_LAST_IP = ip;
+        updateIpDisplay(ip);
+        var input = findIpInput();
+        if (input) setInputValue(input, ip);
+      }
+
+      function storeGeo(j) {
+        var ip = String(j.ip);
+        var g = {
+          ip: ip,
+          country: String(j.country_code || '').toUpperCase(),
+          region: j.region || '',
+          city: j.city || ''
+        };
+        window.__IP_REGION_GEO = g;
+        GEO_CACHE[ip] = g;
+        dbg('geo-store ' + JSON.stringify(g));
+        return g;
+      }
+
+      function applyLookup(j) {
+        if (!j || j.success === false || !j.ip) throw new Error('IP_LOOKUP_FAILED');
+        var ip = String(j.ip);
+        displayIp(ip);
+        return storeGeo(j);
+      }
+
+      function lookupSelfIp() {
+        return fetchJson('https://api.ipify.org?format=json', 6000)
+          .then(function (j) {
+            if (!j || !j.ip) throw new Error('IPIFY_EMPTY');
+            var ip = String(j.ip);
+            window.__IP_REGION_GEO = null;
+            displayIp(ip);
+            dbg('ip-fast ' + ip);
+            fetchJson('https://ipwho.is/' + encodeURIComponent(ip), 8000)
+              .then(function (g) {
+                if (g && g.success !== false && g.country_code) {
+                  storeGeo(g);
+                  dbg('geo-bg ' + JSON.stringify(g));
+                }
+              })
+              .catch(function (e) { dbg('geo-bg-fail ' + (e && e.message)); });
+            return ip;
+          })
+          .catch(function (e) {
+            dbg('ipify-fail ' + (e && e.message));
+            return fetchJson('https://ipwho.is/', 12000).then(function (j) {
+              var g = applyLookup(j);
+              dbg('ip-refreshed ' + JSON.stringify(g));
+              return g.ip;
+            });
+          });
+      }
+
+
+      function refreshPublicIp(btn) {
+        var label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '识别中';
+        lookupSelfIp()
+          .then(function () {
+            btn.textContent = '已更新';
+            setTimeout(function () { btn.textContent = label; btn.disabled = false; }, 1500);
+          })
+          .catch(function (err) {
+            dbg('ip-refresh-fail ' + (err && err.message));
+            btn.textContent = '识别失败';
+            setTimeout(function () { btn.textContent = label; btn.disabled = false; }, 2000);
+          });
+      }
+
+      function reapplyDisplay() {
+        var ip = window.__RAG_LAST_IP;
+        if (!ip) return;
+        var panel = ipPanel();
+        if (!panel) return;
+        var span = panel.querySelector('.ip-region-heading span');
+        if (span && (span.textContent || '').indexOf(ip) < 0) updateIpDisplay(ip);
+      }
+
+      function ensureRefreshButton() {
+        reapplyDisplay();
+        var panel = ipPanel();
+        if (!panel || panel.querySelector('[data-rag-refresh]')) return;
+        var controls = panel.querySelector('.ip-region-controls');
+        if (!controls) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-rag-refresh', '1');
+        btn.textContent = '重新识别';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          refreshPublicIp(btn);
+        }, true);
+        controls.insertBefore(btn, controls.firstChild);
+      }
+
+      function watchIpPanel() {
+        ensureRefreshButton();
+        var pending = false;
+        var observer = new MutationObserver(function () {
+          if (pending) return;
+          pending = true;
+          setTimeout(function () { pending = false; ensureRefreshButton(); }, 200);
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+      }
+
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(watchIpPanel, 400);
+      } else {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(watchIpPanel, 400); });
+      }
+
       function geoFor(ip) {
         if (GEO_CACHE[ip]) return Promise.resolve(GEO_CACHE[ip]);
         dbg('geo-start ' + ip);
@@ -100,10 +257,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if (!btn) return;
         var text = (btn.textContent || '').replace(/\s+/g, '');
         if (text.indexOf('使用当前IP') >= 0) {
-          setTimeout(function () {
-            var field = findIpInput();
-            if (field && field.value.trim()) geoFor(field.value.trim()).catch(function () {});
-          }, 50);
+          e.preventDefault();
+          e.stopPropagation();
+          dbg('use-current-ip');
+          lookupSelfIp().catch(function (err) {
+            dbg('use-current-ip-fail ' + (err && err.message));
+            bypassClick(btn);
+          });
           return;
         }
         if (text.indexOf('按IP区域生成') < 0 && text.indexOf('GeneratebyIP') < 0) return;

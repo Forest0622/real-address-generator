@@ -15,9 +15,9 @@
 
 ---
 
-![应用内 Google 地图](docs/preview-github.png)
+![IP 区域预选与地址区](docs/preview-github.png)
 
-应用内 Google 地图（v1.4.0 实机截图；地址与坐标均为公开测试数据）
+IP 区域预选与地址区（v1.5.0 实机截图；公网 IP 为测试出口地址，会随网络变化）
 
 ## 核心特性
 
@@ -26,6 +26,7 @@
 | **独立窗口** | `NSWindow` + `WKWebView`，默认 1180×800，最小 900×600；界面不跳转外部浏览器 |
 | **云端实时取址** | 27 个国家与地区；每次生成请求 `https://address.333186.xyz`，仓库与本地均不含地址数据集 |
 | **IP 区域定位** | 经 `https://ipwho.is` 解析 IP 归属，把生成请求改写为 `region` / `city` 过滤；城市 → 州 → 国家三级降级，跨国自动切换页面后续跑 |
+| **IP 实时刷新** | IP 面板内置「重新识别」按钮，点击后请求 `https://api.ipify.org` 取当前出口 IP，再按 IP 反查地理；页面重渲染后由 `MutationObserver` 自动贴回按钮与最新 IP |
 | **地图内嵌** | Google Maps Embed iframe 在窗口内渲染；仅「位置预览」「地址搜索」「在 Google 地图中打开」交给系统浏览器 |
 | **字段级操作** | 街道、城市、州、邮编、完整地址、邮寄地址、单行地址各自可复制；支持收藏与地址数量监控 |
 | **可复现构建** | `swiftc` 单文件编译，零第三方 Swift 依赖；GitHub Actions `macos-latest` 构建通过，2026-12-09 六次运行 17~35 秒 |
@@ -34,7 +35,7 @@
 
 ### 方式一：下载 macOS 应用（推荐）
 
-1. 前往 [Releases](https://github.com/Forest0622/real-address-generator/releases) 下载 `RealAddressGenerator-1.4.0-macos.zip`。
+1. 前往 [Releases](https://github.com/Forest0622/real-address-generator/releases) 下载 `RealAddressGenerator-1.5.0-macos.zip`。
 2. 解压后把 `真实地址生成器.app` 拖入 `/Applications`。
 3. 双击运行；若被系统拦下，见下方提示。
 
@@ -67,7 +68,7 @@ make build
 
 ```bash
 cd dist
-ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.4.0-macos.zip"
+ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.5.0-macos.zip"
 ```
 
 ## IP 区域生成机制
@@ -76,6 +77,7 @@ ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddres
 
 | 步骤 | 实现 |
 | --- | --- |
+| **实时刷新** | `重新识别` 按钮插入 `.ip-region-controls` 首位；点击后先用 `api.ipify.org` 取当前 IP 回填显示与输入框，再后台请求 `ipwho.is/<ip>` 写入 `__IP_REGION_GEO` |
 | **点击拦截** | 在 `document` 捕获阶段拦截「按IP区域生成」，`preventDefault` 后读取输入框 IP；仅在需要时用 `__ipRegionBypass` 标志重新派发点击，避免递归 |
 | **归属解析** | 请求 `https://ipwho.is/<ip>`，取 `country_code`、`region`、`city` |
 | **同国生成** | 写入 `__IP_REGION_GEO` 后重新派发点击，由站点发起正常生成请求 |

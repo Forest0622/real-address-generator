@@ -1,10 +1,10 @@
 # 真实地址生成器 开发文档
 
-> 版本：2026-12-09（v1.4.0）
+> 版本：2026-12-09（v1.5.0）
 > 代码根：仓库根目录 `real-address-generator/`
-> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.4.0`（build 6）
+> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.5.0`（build 7）
 > 运行平台：macOS 11 及以上；发布包为 arm64，构建机为 macOS（Apple Silicon）
-> 文档依据：按 v1.4.0 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
+> 文档依据：按 v1.5.0 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
 
 ## 目录
 
@@ -99,12 +99,13 @@
 
 ### 4.1 注入时机
 
-`ipRegionFallback` 为 `true` 时，脚本以 `WKUserScript` 注入，注入点为 `atDocumentStart`，仅主框架执行。`RAG_DEBUG=1` 时额外注册 `ipDebug` 消息处理器，写 `/tmp/ipregion-debug.log`。
+`ipRegionFallback` 为 `true` 时，脚本以 `WKUserScript` 注入，注入点为 `atDocumentStart`，仅主框架执行。`RAG_DEBUG=1` 时额外注册 `ipDebug` 消息处理器，写 `/tmp/ipregion-debug.log`。IP 面板的「重新识别」按钮与页面重渲染后的贴回逻辑也在同一脚本内实现。
 
 ### 4.2 流程
 
 | 步骤 | 实现 |
 | --- | --- |
+| 实时刷新 | 在 `.ip-region-controls` 首位插入「重新识别」按钮；点击后 `fetchJson("https://api.ipify.org?format=json", 6000)` 取当前 IP，回填标题与输入框，再用 `ipwho.is/<ip>` 后台补地理；`MutationObserver` 在页面重渲染后重新贴回 |
 | 点击拦截 | `document` 捕获阶段匹配「按IP区域生成」，`preventDefault` + `stopPropagation`，读取输入框 IP |
 | 归属解析 | `fetch("https://ipwho.is/<ip>")`，取 `country_code`、`region`、`city` |
 | 同国 | 写入 `__IP_REGION_GEO`，用 `__ipRegionBypass` 标志重新派发点击 |
@@ -126,6 +127,7 @@
 | 测试 | 输入 | 结果 |
 | --- | --- | --- |
 | 同国 | `142.249.39.130`（US / California / Los Angeles） | 洛杉矶市内地址，邮编 `90015`，页面出现「地址匹配 城市地址池」 |
+| 实时刷新 | 点击「重新识别」，出口 IP 由 `142.249.36.215` 变为 `103.151.173.219` | `ip-fast` 约 1 秒回填，`geo-store` 约 1 秒后返回 `JP / Tokyo`；随后「按IP区域生成」返回东京地址 |
 | 跨国 | `210.140.0.1`（JP / Tokyo） | 页面自动切到日本，`region=Tokyo&city=Tokyo` 无结果后降级 `region=Tokyo`，返回东京都豊島区地址 |
 
 ### 4.5 失败处理
@@ -133,7 +135,8 @@
 | 失败点 | 行为 |
 | --- | --- |
 | IP 格式错误 | `ipwho.is` 返回 `success:false`，脚本回落到站点原始处理，界面显示「IP区域查询失败」 |
-| 地理接口不可达 | 同上，不阻塞其他功能 |
+| 地理接口不可达 | 先回填 IP，地理字段留空；`geoFor` 在下一次生成时再查，不阻塞其他功能 |
+| `ipify` 超时（6 秒） | 回落到 `ipwho.is/` 自查询（超时 12 秒） |
 | 续跑超时（约 12 秒） | 清理 `sessionStorage` 中的待处理项，保持当前页面可用 |
 
 ## 5. 配置项
@@ -183,3 +186,4 @@ Bundle 结构：
 ## 8. 本轮变更
 
 - 2026-12-09（v1.4.0）：重写本文档，补齐启动流程、导航判定、IP 回退步骤、实测证据与限制清单；同步重写 README、CHANGELOG、Release 正文与其余 `docs/` 文档。
+- 2026-12-09（v1.5.0）：新增 IP 实时刷新链路（`api.ipify.org` → `ipwho.is/<ip>`）、按钮重贴回与「使用当前IP」拦截；补充实测证据与超时降级说明。

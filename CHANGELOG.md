@@ -1,5 +1,40 @@
 # 更新日志
 
+## v1.5.0 — 2026-12-09
+
+### 新增
+
+- 新增「重新识别」按钮，点击后识别本机当前公网 IP 并回填标题与输入框
+- 新增 `api.ipify.org` 取 IP、`ipwho.is/<ip>` 反查地理的两段查询；实测 IP 回填约 1 秒，地理结果约 1 秒后写入 `__IP_REGION_GEO`
+- 新增 `MutationObserver` 重贴回逻辑，页面重渲染后按钮与最新 IP 仍然保留
+
+### 变更
+
+- 「使用当前IP」不再直接点站点按钮，改为先拉取最新 IP 再走同一套地理查询，避免使用启动时的 `client-context`
+- 版本升至 `1.5.0`，build `7`
+
+### 修复
+
+- 修复公网 IP 不随本机出口变化更新的问题：旧界面只读站点启动时注入的 `client-context`，出口 IP 从 `141.98.252.172` 变到 `142.249.36.12`、`103.151.173.219` 时界面仍显示旧值
+
+### 安装包
+
+- `RealAddressGenerator-1.5.0-macos.zip`，2,163,497 字节
+- SHA-256 `1a3ee29ff6a06ddb50cbe277860e003887e3c0d5539ae2ef0890666246b2b374`
+- `.app` 2,296,773 字节，arm64，ad-hoc 签名，未公证
+- 完整性校验 `unzip -t` 通过（`No errors detected in compressed data`）
+
+### 说明
+
+- 仅支持 macOS 11 及以上；发布包为 arm64，Intel Mac 需从源码构建
+- 首次打开会被 Gatekeeper 拦截，需右键 → 打开或执行 `xattr -dr com.apple.quarantine`
+- 截图中的公网 IP 为测试出口地址，会随网络变化
+
+### 已知限制
+
+- `ipwho.is/` 自查询在部分网络下曾达 11.3 秒，现仅作为 `ipify` 失败后的兜底（超时 12 秒）
+- 没有 Windows 版本，因此没有 Windows 截图
+
 ## v1.4.0 — 2026-12-09
 
 ### 新增
