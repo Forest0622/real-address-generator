@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Upstream address generator
+    url: https://github.com/daimon3332/address
+    about: Backend/data issues belong upstream; this repository only ships the macOS client.

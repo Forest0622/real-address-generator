@@ -1,0 +1,6 @@
+{
+  "baseURL": "https://address.333186.xyz",
+  "startPath": "/zh-CN/",
+  "hideIPRegion": false,
+  "ipRegionFallback": true
+}
