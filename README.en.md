@@ -14,7 +14,7 @@ A native macOS client for the self-hosted [daimon3332/address](https://github.co
 
 ## Download
 
-1. Get `RealAddressGenerator-1.5.0-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
+1. Get `RealAddressGenerator-1.5.1-macos.zip` from [Releases](https://github.com/Forest0622/real-address-generator/releases).
 2. Unzip and move `真实地址生成器.app` to `/Applications`.
 3. On first launch, right-click the app and choose **Open**.
 
@@ -39,7 +39,7 @@ make run
 
 ![IP region panel and address section](docs/preview-github.png)
 
-macOS (v1.5.0, captured on the build machine; the egress IP is dynamic and shown as measured).
+macOS (v1.5.1, captured on the build machine; the egress IP is dynamic and shown as measured).
 
 This project supports macOS only, so there is no Windows screenshot and no Windows build.
 

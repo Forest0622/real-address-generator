@@ -17,7 +17,7 @@
 
 ![IP 区域预选与地址区](docs/preview-github.png)
 
-IP 区域预选与地址区（v1.5.0 实机截图；公网 IP 为测试出口地址，会随网络变化）
+IP 区域预选与地址区（v1.5.1 实机截图；公网 IP 为测试出口地址，会随网络变化）
 
 ## 核心特性
 
@@ -35,7 +35,7 @@ IP 区域预选与地址区（v1.5.0 实机截图；公网 IP 为测试出口地
 
 ### 方式一：下载 macOS 应用（推荐）
 
-1. 前往 [Releases](https://github.com/Forest0622/real-address-generator/releases) 下载 `RealAddressGenerator-1.5.0-macos.zip`。
+1. 前往 [Releases](https://github.com/Forest0622/real-address-generator/releases) 下载 `RealAddressGenerator-1.5.1-macos.zip`。
 2. 解压后把 `真实地址生成器.app` 拖入 `/Applications`。
 3. 双击运行；若被系统拦下，见下方提示。
 
@@ -68,7 +68,7 @@ make build
 
 ```bash
 cd dist
-ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.5.0-macos.zip"
+ditto -c -k --sequesterRsrc --keepParent "真实地址生成器.app" "RealAddressGenerator-1.5.1-macos.zip"
 ```
 
 ## IP 区域生成机制

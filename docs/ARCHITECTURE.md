@@ -1,10 +1,10 @@
 # 真实地址生成器 开发文档
 
-> 版本：2026-12-09（v1.5.0）
+> 版本：2026-12-09（v1.5.1）
 > 代码根：仓库根目录 `real-address-generator/`
-> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.5.0`（build 7）
+> App：`真实地址生成器.app`，bundle id `com.xiaoyi.realaddressgenerator`，版本 `1.5.1`（build 8）
 > 运行平台：macOS 11 及以上；发布包为 arm64，构建机为 macOS（Apple Silicon）
-> 文档依据：按 v1.5.0 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
+> 文档依据：按 v1.5.1 仓库代码重写。旧版 `docs/USAGE.zh-CN.md` 中「本地 Docker 自动导入数据」的描述已废弃，不再作为实现依据。
 
 ## 目录
 
@@ -139,6 +139,10 @@
 | `ipify` 超时（6 秒） | 回落到 `ipwho.is/` 自查询（超时 12 秒） |
 | 续跑超时（约 12 秒） | 清理 `sessionStorage` 中的待处理项，保持当前页面可用 |
 
+### 4.6 控件布局
+
+注入 `rag-layout-style`，把 `.ip-region-controls` 覆盖为单行 flex：输入框 `flex:1` 自适应，`重新识别` 与 `使用当前IP` 各 148px，`按IP区域生成` 176px；四项统一 40px 高、10px 间距，窄窗口下输入框最小 180px。
+
 ## 5. 配置项
 
 | 字段 | 类型 | 默认 | 说明 |
@@ -187,3 +191,4 @@ Bundle 结构：
 
 - 2026-12-09（v1.4.0）：重写本文档，补齐启动流程、导航判定、IP 回退步骤、实测证据与限制清单；同步重写 README、CHANGELOG、Release 正文与其余 `docs/` 文档。
 - 2026-12-09（v1.5.0）：新增 IP 实时刷新链路（`api.ipify.org` → `ipwho.is/<ip>`）、按钮重贴回与「使用当前IP」拦截；补充实测证据与超时降级说明。
+- 2026-12-09（v1.5.1）：IP 控件改为单行 flex，统一按钮宽度与高度，移除第二行空白；`重新识别` 复用「使用当前IP」按钮样式。

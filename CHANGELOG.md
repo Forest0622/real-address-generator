@@ -1,5 +1,35 @@
 # 更新日志
 
+## v1.5.1 — 2026-12-09
+
+### 重新设计
+
+- IP 区域控件改为单行排列：输入框自适应占宽，`重新识别`、`使用当前IP` 各 148px，`按IP区域生成` 176px
+- 四个控件统一 40px 高、10px 间距，去掉第二行约 300px 的空白区
+- `重新识别` 复制「使用当前IP」按钮样式，两个次级操作视觉一致
+
+### 变更
+
+- 注入 `rag-layout-style`，以 `!important` 覆盖站点 `.ip-region-controls` 的原布局
+- 版本升至 `1.5.1`，build `8`
+
+### 安装包
+
+- `RealAddressGenerator-1.5.1-macos.zip`，2,164,011 字节
+- SHA-256 `dad0e394974b42d8ce19a8dd8102ba152467a8680464b2a36242310f2ccba957`
+- `.app` 2,296,773 字节，arm64，ad-hoc 签名，未公证
+- 完整性校验 `unzip -t` 通过（`No errors detected in compressed data`）
+
+### 说明
+
+- 仅支持 macOS 11 及以上；发布包为 arm64，Intel Mac 需从源码构建
+- 首次打开会被 Gatekeeper 拦截，需右键 → 打开或执行 `xattr -dr com.apple.quarantine`
+
+### 已知限制
+
+- 小于窗口最小宽度 900px 的布局未验证
+- 没有 Windows 版本，因此没有 Windows 截图
+
 ## v1.5.0 — 2026-12-09
 
 ### 新增

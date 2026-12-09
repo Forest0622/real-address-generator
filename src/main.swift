@@ -188,15 +188,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if (span && (span.textContent || '').indexOf(ip) < 0) updateIpDisplay(ip);
       }
 
+      function ensureLayoutStyle() {
+        if (!document.head || document.getElementById('rag-layout-style')) return;
+        var style = document.createElement('style');
+        style.id = 'rag-layout-style';
+        style.textContent = [
+          '.ip-region-controls{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;width:100%!important;}',
+          '.ip-region-controls [data-rag-role="ip"]{order:1!important;flex:1 1 auto!important;width:auto!important;min-width:180px!important;height:40px!important;margin:0!important;}',
+          '.ip-region-controls button[data-rag-role="refresh"]{order:2!important;flex:0 0 148px!important;width:148px!important;height:40px!important;margin:0!important;white-space:nowrap!important;}',
+          '.ip-region-controls button[data-rag-role="use"]{order:3!important;flex:0 0 148px!important;width:148px!important;height:40px!important;margin:0!important;white-space:nowrap!important;}',
+          '.ip-region-controls button[data-rag-role="generate"]{order:4!important;flex:0 0 176px!important;width:176px!important;height:40px!important;margin:0!important;white-space:nowrap!important;}'
+        ].join('\n');
+        document.head.appendChild(style);
+      }
+
+      function markControlRoles(controls) {
+        Array.prototype.forEach.call(controls.querySelectorAll('button'), function (b) {
+          var text = (b.textContent || '').replace(/\s+/g, '');
+          if (b.hasAttribute('data-rag-refresh')) {
+            b.setAttribute('data-rag-role', 'refresh');
+          } else if (text.indexOf('使用当前IP') >= 0) {
+            b.setAttribute('data-rag-role', 'use');
+          } else if (text.indexOf('按IP区域生成') >= 0 || text.indexOf('GeneratebyIP') >= 0) {
+            b.setAttribute('data-rag-role', 'generate');
+          }
+        });
+        var input = controls.querySelector('input[name="ip"]') || controls.querySelector('input');
+        if (input) input.setAttribute('data-rag-role', 'ip');
+      }
+
       function ensureRefreshButton() {
         reapplyDisplay();
         var panel = ipPanel();
-        if (!panel || panel.querySelector('[data-rag-refresh]')) return;
+        if (!panel) return;
+        ensureLayoutStyle();
         var controls = panel.querySelector('.ip-region-controls');
         if (!controls) return;
+        markControlRoles(controls);
+        if (controls.querySelector('[data-rag-refresh]')) return;
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.setAttribute('data-rag-refresh', '1');
+        btn.setAttribute('aria-label', '重新识别当前公网 IP');
+        btn.title = '重新识别当前公网 IP';
+        var useBtn = null;
+        Array.prototype.forEach.call(controls.querySelectorAll('button'), function (b) {
+          if ((b.textContent || '').indexOf('使用当前IP') >= 0) useBtn = b;
+        });
+        if (useBtn && useBtn.className) btn.className = useBtn.className;
         btn.textContent = '重新识别';
         btn.addEventListener('click', function (e) {
           e.preventDefault();
@@ -204,7 +243,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
           refreshPublicIp(btn);
         }, true);
         controls.insertBefore(btn, controls.firstChild);
+        markControlRoles(controls);
       }
+
 
       function watchIpPanel() {
         ensureRefreshButton();
