@@ -2,7 +2,7 @@
 
 [English README](README.en.md)
 
-**macOS 原生桌面客户端** — 把开源地址生成器 `daimon3332/address` 装进独立窗口，实时从云端拉取 27 个国家与地区的真实地址，支持字段级复制、收藏与按 IP 归属定位到城市；地址数据不落本地。
+**macOS 原生桌面客户端** — 实时从云端拉取 27 个国家与地区的真实地址，支持字段级复制、收藏与按 IP 归属定位到城市；地址数据不落本地。
 
 [![Release](https://img.shields.io/github/v/release/Forest0622/real-address-generator?style=flat-square&color=0969da)](https://github.com/Forest0622/real-address-generator/releases)
 ![Platform](https://img.shields.io/badge/platform-macOS%2011%2B-555555?style=flat-square)
